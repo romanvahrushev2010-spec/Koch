@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3c8d40" />
+  <title>Juicy Zen: Orchard Blast</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+</head>
+<body>
+  <div id="desktop-backdrop" aria-hidden="true"></div>
+  <div id="app-shell">
+    <section id="screen-loader" class="screen active">
+      <div class="loader-card">
+        <div class="logo-badge">🍓 JUICY ZEN</div>
+        <h1>Orchard Blast</h1>
+        <p class="loader-subtitle">Сочный сад головоломок</p>
+        <div class="progress-track"><div id="loader-bar" class="progress-fill"></div></div>
+        <span id="loader-status">Подготовка сочного урожая...</span>
+      </div>
+    </section>
+
+    <section id="screen-map" class="screen">
+      <header class="top-bar map-header">
+        <div class="player-pill">
+          <img id="player-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23ff9a52'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='%23fff'%3E🍑%3C/text%3E%3C/svg%3E" alt="Аватар" />
+          <div class="player-meta">
+            <span id="player-name">Садовник</span>
+            <span id="total-stars-label">⭐ 0 / 300</span>
+          </div>
+        </div>
+        <div class="currency-group">
+          <button id="btn-open-shop" class="pill-btn coins-pill" type="button" title="Магазин бустеров">
+            <span>🪙</span><strong id="coins-count">250</strong><span class="plus-badge">+</span>
+          </button>
+          <button id="btn-map-settings" class="icon-btn" type="button" aria-label="Настройки">⚙️</button>
+        </div>
+      </header>
+      <div class="biome-banner" id="current-biome-banner">
+        <span class="biome-tag">Биом 1</span>
+        <h2 id="current-biome-title">Ягодная поляна</h2>
+      </div>
+      <main id="map-scroll-container" class="map-scroll"><div id="levels-path" class="levels-path"></div></main>
+      <footer class="map-footer">
+        <button id="btn-vk-invite" class="secondary-btn small-btn" type="button">👥 Друзья</button>
+        <button id="btn-play-current" class="primary-btn play-main-btn" type="button">Играть • Уровень <span id="play-btn-level">1</span></button>
+        <button id="btn-vk-fav" class="secondary-btn small-btn" type="button">⭐ В избранное</button>
+      </footer>
+    </section>
+
+    <section id="screen-game" class="screen">
+      <header class="game-hud">
+        <div class="hud-top-row">
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Пауза">⏸️</button>
+          <div class="level-title-box">
+            <span id="hud-level-label">Уровень 1</span>
+            <div class="score-star-bar">
+              <div id="hud-score-fill" class="score-star-fill"></div>
+              <span class="star-marker" style="left: 35%">⭐</span>
+              <span class="star-marker" style="left: 68%">⭐</span>
+              <span class="star-marker" style="left: 98%">⭐</span>
+            </div>
+            <span id="hud-score-value" class="hud-score-num">0</span>
+          </div>
+          <div id="moves-box" class="moves-pill">
+            <span class="moves-caption">Ходы</span>
+            <strong id="hud-moves-count">25</strong>
+          </div>
+        </div>
+        <div id="goals-bar" class="goals-bar"></div>
+      </header>
+      <div id="tutorial-toast" class="tutorial-toast hidden"></div>
+      <div id="canvas-wrapper" class="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+        <button id="btn-skip-fiesta" class="primary-btn skip-fiesta-btn hidden" type="button">Ускорить фейерверк ×3 ⏩</button>
+      </div>
+      <footer class="boosters-bar">
+        <button class="booster-btn" data-booster="spoon" type="button"><span class="booster-icon">🥄</span><span class="booster-name">Ложка</span><span id="count-booster-spoon" class="booster-badge">2</span></button>
+        <button class="booster-btn" data-booster="glove" type="button"><span class="booster-icon">🧤</span><span class="booster-name">Перчатка</span><span id="count-booster-glove" class="booster-badge">2</span></button>
+        <button class="booster-btn" data-booster="breeze" type="button"><span class="booster-icon">🍃</span><span class="booster-name">Ветерок</span><span id="count-booster-breeze" class="booster-badge">2</span></button>
+        <button id="btn-free-booster-ad" class="booster-btn ad-booster" type="button"><span class="booster-icon">🎬</span><span class="booster-name">+1 Бустер</span><span class="booster-badge free-tag">Бесплатно</span></button>
+      </footer>
+    </section>
+
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-level-start" class="modal-card hidden">
+        <button class="modal-close" data-close-modal type="button">✕</button>
+        <h2 id="start-modal-title">Уровень 1</h2>
+        <p id="start-modal-biome" class="modal-sub">Ягодная поляна</p>
+        <div class="modal-section-label">Цели уровня:</div>
+        <div id="start-modal-goals" class="modal-goals-list"></div>
+        <button id="btn-confirm-start" class="primary-btn full-width" type="button">Начать уровень</button>
+      </div>
+      <div id="modal-victory" class="modal-card hidden">
+        <div class="victory-ribbon">Уровень пройден!</div>
+        <div id="victory-stars" class="stars-showcase">⭐⭐⭐</div>
+        <p class="victory-score">Очки: <strong id="victory-score-val">0</strong></p>
+        <p class="victory-reward">Награда: <strong>+<span id="victory-coins-val">50</span> 🪙</strong></p>
+        <div class="modal-actions-stack">
+          <button id="btn-double-reward" class="accent-btn full-width" type="button">🎬 Удвоить награду (×2)</button>
+          <div class="social-row">
+            <button id="btn-share-result" class="secondary-btn" type="button">📢 Похвастаться</button>
+            <button id="btn-leaderboard" class="secondary-btn" type="button">🏆 Рекорды</button>
+          </div>
+          <button id="btn-next-level" class="primary-btn full-width" type="button">Дальше ➡️</button>
+        </div>
+      </div>
+      <div id="modal-out-of-moves" class="modal-card hidden">
+        <h2>Ходы закончились!</h2>
+        <p class="modal-sub">Осталось совсем чуть-чуть до победы</p>
+        <div id="fail-goals-preview" class="modal-goals-list"></div>
+        <div class="modal-actions-stack">
+          <button id="btn-ad-extra-moves" class="accent-btn full-width" type="button">🎬 +5 ходов за просмотр</button>
+          <button id="btn-buy-extra-moves" class="primary-btn full-width" type="button">+5 ходов за 100 🪙</button>
+          <button id="btn-retry-level" class="secondary-btn full-width" type="button">Переиграть</button>
+          <button id="btn-exit-to-map" class="ghost-btn full-width" type="button">На карту уровней</button>
+        </div>
+      </div>
+      <div id="modal-settings" class="modal-card hidden">
+        <button class="modal-close" data-close-modal type="button">✕</button>
+        <h2 id="settings-modal-title">Настройки</h2>
+        <div class="toggle-list">
+          <label class="toggle-row"><span>🎵 Фоновая музыка</span><input id="toggle-music" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>🍓 Звуковые эффекты</span><input id="toggle-sfx" type="checkbox" checked /></label>
+        </div>
+        <div id="pause-extra-actions" class="modal-actions-stack hidden">
+          <button id="btn-resume-game" class="primary-btn full-width" type="button">Продолжить</button>
+          <button id="btn-pause-restart" class="secondary-btn full-width" type="button">Начать заново</button>
+          <button id="btn-pause-map" class="ghost-btn full-width" type="button">Выйти на карту</button>
+        </div>
+      </div>
+      <div id="modal-shop" class="modal-card hidden">
+        <button class="modal-close" data-close-modal type="button">✕</button>
+        <h2>Садовая лавка</h2>
+        <p class="modal-sub">Пополни запас помощников за монеты</p>
+        <div class="shop-items">
+          <div class="shop-row"><span>🥄 Деревянная ложка ×2</span><button class="primary-btn small-btn" data-buy-item="spoon" type="button">120 🪙</button></div>
+          <div class="shop-row"><span>🧤 Перчатка садовника ×2</span><button class="primary-btn small-btn" data-buy-item="glove" type="button">150 🪙</button></div>
+          <div class="shop-row"><span>🍃 Ветерок ×2</span><button class="primary-btn small-btn" data-buy-item="breeze" type="button">100 🪙</button></div>
+        </div>
+        <button id="btn-shop-free-coins" class="accent-btn full-width" type="button">🎬 Получить +100 🪙 бесплатно</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vk-bridge.js"></script>
+  <script src="audio.js"></script>
+  <script src="levels-part1.js"></script>
+  <script src="levels-part2.js"></script>
+  <script src="game-vfx.js"></script>
+  <script src="game-sprites-fruits.js"></script>
+  <script src="game-sprites-board.js"></script>
+  <script src="game-board.js"></script>
+  <script src="game-app.js"></script>
+</body>
+</html>
